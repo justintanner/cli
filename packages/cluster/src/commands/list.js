@@ -9,8 +9,14 @@ const getStatus = async (cluster) =>
         args: [
             'ps',
             '-a', // Include stopped containers
+            // Match on the labels docker compose sets, not on the container
+            // name, which is <project>_core_1 in v1 and <project>-core-1 in v2
             '--filter',
-            `name=${makeComposeProject(cluster.name)}_core`,
+            `label=com.docker.compose.project=${makeComposeProject(
+                cluster.name
+            )}`,
+            '--filter',
+            'label=com.docker.compose.service=core',
             '--format',
             '{{.Status}}',
         ],
